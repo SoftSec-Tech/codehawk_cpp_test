@@ -1,0 +1,6 @@
+obj/
+employee_management
+*.txt
+*.csv
+*.json
+*.o
