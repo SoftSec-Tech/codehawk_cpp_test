@@ -4,6 +4,9 @@
 #include "department.h"
 #include "salary.h"
 #include "report.h"
+#include "attendance.h"
+#include "export.h"
+#include "bonus.h"
 
 static void init_sample_data(void)
 {
@@ -29,6 +32,23 @@ static void init_sample_data(void)
     department_update_budget(department_find_by_id(2), 300000.0);
     department_update_budget(department_find_by_id(3), 150000.0);
     department_update_budget(department_find_by_id(4), 400000.0);
+
+    attendance_init();
+
+    for (int day = 1; day <= 20; day++) {
+        AttendanceRecord* r;
+        r = attendance_create_record(1001, 2024, 4, day, ATTENDANCE_NORMAL);
+        attendance_add_record(r);
+        r = attendance_create_record(1002, 2024, 4, day, ATTENDANCE_NORMAL);
+        attendance_add_record(r);
+    }
+
+    AttendanceRecord* late_record = attendance_create_record(1001, 2024, 4, 21, ATTENDANCE_LATE);
+    attendance_add_record(late_record);
+
+    AttendanceRecord* overtime_record = attendance_create_record(1002, 2024, 4, 21, ATTENDANCE_OVERTIME);
+    overtime_record->overtime_hours = 1000000;
+    attendance_add_record(overtime_record);
 }
 
 static void print_menu(void)
@@ -40,6 +60,10 @@ static void print_menu(void)
     printf("4. Generate department report\n");
     printf("5. Generate salary report\n");
     printf("6. Show summary\n");
+    printf("7. Export attendance CSV\n");
+    printf("8. Export bonus report\n");
+    printf("9. Calculate attendance bonus\n");
+    printf("10. Delete attendance record\n");
     printf("0. Exit\n");
     printf("Enter your choice: ");
 }
@@ -109,8 +133,33 @@ int main(void)
                 break;
             }
 
+            case 7:
+                if (export_attendance_csv("attendance.csv", 2024, 4)) {
+                    printf("Exported: attendance.csv\n");
+                }
+                break;
+
+            case 8:
+                if (export_bonus_report("bonus.csv", 2024, 4)) {
+                    printf("Exported: bonus.csv\n");
+                }
+                break;
+
+            case 9: {
+                double bonus = bonus_calculate_attendance_bonus(1001, 2024, 4);
+                printf("Attendance bonus for employee 1001: %.2f\n", bonus);
+                break;
+            }
+
+            case 10:
+                if (attendance_delete_record(1)) {
+                    printf("Deleted record 1\n");
+                }
+                break;
+
             case 0:
                 printf("Goodbye!\n");
+                attendance_cleanup();
                 break;
 
             default:
